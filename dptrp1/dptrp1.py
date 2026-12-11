@@ -1141,7 +1141,7 @@ class DigitalPaper:
 
     def take_screenshot(self):
         # Or "{base_url}/system/controls/screen_shot" for a PNG image.
-        r = self._get_endpoint("/system/controls/screen_shot2", params={"query": "jpeg"})
+        r = self._get_endpoint("/system/controls/screen_shot2?query=jpeg")
         return r.content
 
     def ping(self):

@@ -132,3 +132,8 @@ def test_registration_preserves_peer_public_key_bytes(device, http, sign_byte, c
     http.add_callback("POST", registration + "/hash", callback=check_transcript)
     assert device.register() is None
     assert "Nonce N2 doesn't match" in capsys.readouterr().out
+
+
+def test_take_screenshot_requests_jpeg(device, http):
+    http.get(BASE + "/system/controls/screen_shot2?query=jpeg", body=b"\xff\xd8jpeg")
+    assert device.take_screenshot() == b"\xff\xd8jpeg"
