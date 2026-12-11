@@ -42,7 +42,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends libfuse2t64
+          sudo apt-get install --yes --no-install-recommends libfuse3-3
           dptusb --help
           dptmount --help
 

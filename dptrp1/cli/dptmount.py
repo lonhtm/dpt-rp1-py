@@ -31,8 +31,7 @@ Juan Grigera <juan@grigera.com.ar>
 upload functionality by Jochen Schroeder <cycomanic@gmail.com>
 """
 
-# debian-dependency: python3-fusepy
-# pip3 install fusepy
+# pip3 install mfusepy  (supports libfuse3 and libfuse2)
 
 import os
 import sys
@@ -49,9 +48,18 @@ import logging
 logger = logging.getLogger("dptmount")
 
 try:
-    from fuse import FUSE, FuseOSError, Operations, LoggingMixIn
-except ModuleNotFoundError:
-    from fusepy import FUSE, FuseOSError, Operations, LoggingMixIn
+    # mfusepy is a maintained fork of fusepy that also supports libfuse3.
+    import mfusepy
+    from mfusepy import FUSE, FuseOSError, Operations, LoggingMixIn
+
+    FUSE_MAJOR_VERSION = mfusepy.fuse_version_major
+except ImportError:
+    # fusepy, packaged as either "fuse" or "fusepy", only supports libfuse2.
+    try:
+        from fuse import FUSE, FuseOSError, Operations, LoggingMixIn
+    except ModuleNotFoundError:
+        from fusepy import FUSE, FuseOSError, Operations, LoggingMixIn
+    FUSE_MAJOR_VERSION = 2
 from dptrp1.dptrp1 import DigitalPaper, find_auth_files
 
 import anytree
@@ -329,6 +337,19 @@ class DptTablet(LoggingMixIn, Operations):
 YAML_CONFIG_PATH = os.path.expanduser("~/.config/dpt-rp1.conf")
 
 
+def fuse_mount_options(options, fuse_major_version=None):
+    """
+    Drop mount options the loaded libfuse does not accept. libfuse3 removed
+    big_writes (large writes are always enabled) and rejects it as unknown.
+    """
+    if fuse_major_version is None:
+        fuse_major_version = FUSE_MAJOR_VERSION
+    options = dict(options)
+    if fuse_major_version >= 3:
+        options.pop("big_writes", None)
+    return options
+
+
 def main():
     import argparse
 
@@ -390,7 +411,7 @@ def main():
         foreground=True,
         allow_other=False,
         nothreads=True,
-        **kwargs
+        **fuse_mount_options(kwargs)
     )
 
 

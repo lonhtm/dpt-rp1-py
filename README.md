@@ -161,7 +161,7 @@ Run `dptrp1 install-print-service` to add _Send to Digital Paper_ to the PDF men
 This Repository contains a `dptmount` script to mount the Digital Paper as a userspace mount. This tool has additional requirements.
 
 - On macOS, install osxfuse (e.g. with `brew cask install osxfuse`). 
-- On Linux, you may need to install libfuse.
+- On Linux, install libfuse3 (or libfuse2); `dptmount` uses [mfusepy](https://github.com/mxmlnkn/mfusepy), which supports both.
 
 ### How to use 
 Create a yaml file with configuration details at _~/.config/dpt-rp1.conf_. You must specify either an address (with `addr`) or a Device ID (with `serial`). All entries must be strings, the serial number must be wrapped in quotation marks.
